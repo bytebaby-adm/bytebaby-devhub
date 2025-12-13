@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bytebaby Optical Toolkit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/styles.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">Bytebaby Optical Toolkit</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#upload">Upload PM Data</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#analytics">Analytics</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#reports">Reports</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Optical Network Analytics Platform</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="lead">Vendor-agnostic analytics for DWDM/OTN optical transport networks</p>
+                        <p>Upload performance monitoring data, analyze network health, and generate comprehensive reports.</p>
+                        
+                        <div id="upload" class="mt-4">
+                            <h6>Upload PM Data</h6>
+                            <form id="uploadForm" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <input class="form-control" type="file" id="pmFile" accept=".csv" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary" id="uploadBtn">
+                                    <span class="btn-text">Upload CSV</span>
+                                </button>
+                            </form>
+                            <div id="uploadStatus" class="mt-2"></div>
+                        </div>
+                        
+                        <div id="analytics" class="mt-4">
+                            <h6>Run Analytics</h6>
+                            <button id="runAnalytics" class="btn btn-success">Analyze Network</button>
+                            <div id="analyticsResults" class="mt-2"></div>
+                        </div>
+                        
+                        <div id="reports" class="mt-4">
+                            <h6>Generate Report</h6>
+                            <button id="generateReport" class="btn btn-info">Create Summary Report</button>
+                            <div id="reportOutput" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Placeholder JavaScript for frontend interactions
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const uploadBtn = document.getElementById('uploadBtn');
+            const btnText = uploadBtn.querySelector('.btn-text');
+            const statusDiv = document.getElementById('uploadStatus');
+            
+            // Show loading state
+            uploadBtn.classList.add('btn-loading');
+            btnText.textContent = 'Uploading...';
+            statusDiv.innerHTML = '<div class="alert alert-info">Processing file...</div>';
+            
+            const formData = new FormData();
+            formData.append('file', document.getElementById('pmFile').files[0]);
+            
+            try {
+                console.log('Starting file upload...');
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                console.log('Upload response received:', response.status);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    const mappingHtml = Object.entries(result.detected_mapping).map(([field, header]) => 
+                        `<li><strong>${field}:</strong> ${header}</li>`
+                    ).join('');
+                    
+                    statusDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            <h6>Successfully uploaded ${result.records} records from ${result.filename}</h6>
+                            <p><strong>Columns detected:</strong> ${result.columns.join(', ')}</p>
+                            <p><strong>Vendor adaptation:</strong> ${result.vendor_adaptation.mapped_fields}/${result.vendor_adaptation.total_headers} fields mapped</p>
+                            <details>
+                                <summary>Field mapping details</summary>
+                                <ul>${mappingHtml}</ul>
+                            </details>
+                        </div>`;
+                    console.log('Upload successful:', result);
+                } else {
+                    statusDiv.innerHTML = 
+                        `<div class="alert alert-danger">Upload failed: ${result.detail || 'Unknown error'}</div>`;
+                    console.error('Upload failed:', result);
+                }
+                
+            } catch (error) {
+                console.error('Upload error:', error);
+                statusDiv.innerHTML = 
+                    `<div class="alert alert-danger">Upload failed: ${error.message}</div>`;
+            } finally {
+                // Reset loading state
+                uploadBtn.classList.remove('btn-loading');
+                btnText.textContent = 'Upload CSV';
+            }
+        });
+        
+        document.getElementById('runAnalytics').addEventListener('click', async () => {
+            console.log('Running analytics...');
+            // Placeholder for analytics trigger
+            document.getElementById('analyticsResults').innerHTML = 
+                '<div class="alert alert-info">Analytics pipeline would run here</div>';
+        });
+        
+        document.getElementById('generateReport').addEventListener('click', async () => {
+            console.log('Generating report...');
+            // Placeholder for report generation
+            document.getElementById('reportOutput').innerHTML = 
+                '<div class="alert alert-info">Report generation would occur here</div>';
+        });
+    </script>
+</body>
+</html>

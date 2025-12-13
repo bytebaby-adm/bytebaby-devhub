@@ -1,0 +1,27 @@
+bytebaby-optical-toolkit/
+│
+├── backend/
+│   ├── main.py              # FastAPI entry
+│   ├── routers/
+│   │   ├── ingest.py
+│   │   ├── analytics.py
+│   │   └── reports.py
+│   ├── core/
+│   │   ├── pm_parser.py
+│   │   ├── span_stitcher.py
+│   │   └── kpi_engine.py
+│   └── models/
+│
+├── frontend/
+│   ├── templates/
+│   └── static/
+│
+├── data/
+│   ├── raw_pm/
+│   ├── processed/
+│   └── topology/
+│
+├── notebooks/               # R&D playground
+├── tests/
+├── README.md
+└── requirements.txt
